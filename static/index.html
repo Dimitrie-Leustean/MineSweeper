@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block bodyContent %}
+
+    <div id="content-container">
+      <div class="name" id="name-1"><h1 class="lbl">Text #1</h1></div>
+      <div class="name" id="name-2"><h1 class="lbl">Text #2</h1></div>
+      <div class="text-wrapper" id="text-wrapper-1">
+        <textarea id="text-1" placeholder="Write your text here"></textarea>
+      </div>
+      <div class="text-wrapper" id="text-wrapper-2">
+        <textarea id="text-2" placeholder="Write your text here"></textarea>
+      </div>
+      <div id="btn-wrapper">
+        <button id="compare" onclick="compare()">Compare!</button>
+        <div id="slider-wrapper">
+
+          <input
+            name="size_penalty"
+            id="size_penalty"
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.1"
+            value="0.2"
+          />
+          <label id="l_size_penalty" for="size_penalty"
+          >Size Penalty : 0.2</label
+          >
+          <br />
+
+          <input
+            name="displacement_penalty"
+            id="displacement_penalty"
+            type="range"
+            min="0.0"
+            max="1.0"
+            step="0.05"
+            value="0.05"
+          />
+          <label id="l_displacement_penalty" for="displacement_penalty"
+          >Displacement Penalty : 0.05</label
+          >
+        </div>
+      </div>
+    </div>
+{% endblock %}
+
+{% block additionals%}
+  <script>
+    sp = document.querySelector("#size_penalty");
+    sp.addEventListener("input", (event) => {
+      document.querySelector(
+        "#l_size_penalty"
+      ).innerHTML = `Size Penalty : ${event.target.value}`;
+    });
+    dp = document.querySelector("#displacement_penalty");
+    dp.addEventListener("input", (event) => {
+      document.querySelector(
+        "#l_displacement_penalty"
+      ).innerHTML = `Displacement Penalty : ${event.target.value}`;
+    });
+    async function compare() {
+      text1 = document.getElementById("text-1").value;
+      text2 = document.getElementById("text-2").value;
+      res = await fetch(`/compare?sp=${sp.value}&dp=${dp.value}`, {
+        method: "POST",
+        mode: "cors",
+        body: JSON.stringify({
+          text_1: text1,
+          text_2: text2,
+        }),
+      });
+      text = await res.text();
+      document.open();
+      document.write(text);
+      document.close();
+    }
+  </script>
+  <style>
+    #content-container {
+      grid-area: content-container;
+      display: grid;
+      grid-template-columns: 1fr 5fr 5fr 1fr;
+      grid-template-rows: 1fr 5fr 1fr;
+      grid-template-areas:
+        ". name1 name2 . "
+        ". tw1 tw2 . "
+        ". btn btn . ";
+      column-gap: 3vw;
+      row-gap: 10px;
+    }
+    #name-1 {
+      grid-area: name1;
+    }
+    #name-2 {
+      grid-area: name2;
+    }
+    .name {
+      text-align: center;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      color: rgb(61, 46, 0);
+      font-size: 0.6em;
+      display: flex;
+      flex-direction: column;
+    }
+    #text-wrapper-1 {
+      grid-area: tw1;
+    }
+    #text-wrapper-2 {
+      grid-area: tw2;
+    }
+    .text-wrapper {
+      border-radius: 5px;
+      box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px,
+        rgba(0, 0, 0, 0.23) 0px 3px 6px;
+      background-color: white;
+    }
+    textarea {
+      background: transparent;
+      outline: none;
+      border: none;
+      resize: none;
+      border-radius: 25px;
+      width: 99%;
+      height: 99%;
+      font-size: 1.5em;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+    }
+    ::-webkit-input-placeholder {
+      text-align: center;
+    }
+    :-moz-placeholder {
+      text-align: center;
+    }
+    ::-moz-placeholder {
+      text-align: center;
+    }
+    :-ms-input-placeholder {
+      color: red;
+      text-align: center;
+    }
+    #btn-wrapper {
+      grid-area: btn;
+      position: relative;
+    }
+    #compare {
+      margin: 0;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      -ms-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%);
+      background-color: {{ colors["tertiary"] }};
+      border-radius: 10px;
+      border: 1px solid #ffffff;
+      display: inline-block;
+      cursor: pointer;
+      color: #ffffff;
+      font-family: Arial;
+      font-size: 23px;
+      padding: 16px 31px;
+      text-decoration: none;
+      text-shadow: 0px 1px 0px #2f6627;
+    }
+    #compare:hover {
+      background-color: {{ colors["tertiary"] }}CC;
+
+    }
+    #compare:active {
+      opacity: 0.8;
+    }
+    #slider-wrapper {
+      font-size: 2.3vh;
+      margin-top: 3vh;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      color: rgb(61, 46, 0);
+    }
+  </style>
+{% endblock %}
